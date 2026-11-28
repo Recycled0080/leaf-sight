@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leaf Sight Drop Table</title>
+<meta name="theme-color" content="#2f6b4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Leaf Sight">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #f4f3ee; --panel: #ffffff; --ink: #1d2320; --muted: #5d6762; --line: #d9d8d0;
+    --accent: #2f6b4f; --accent-ink: #ffffff; --soft: #e6efe9; --up: #1f5fa8; --down: #a8481f; --warn-bg: #fff4d6; --warn-ink: #6b4a00; --sil-bg: #ecdffb; --sil-ink: #5b2a9d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141816; --panel: #1d2320; --ink: #e8ebe7; --muted: #9aa5a0; --line: #343c38;
+      --accent: #6fbf97; --accent-ink: #0f1512; --soft: #24332b; --up: #7db4f0; --down: #f0a07d; --warn-bg: #3a3115; --warn-ink: #f1d98a; --sil-bg: #3a2a57; --sil-ink: #cfb3f7;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  header h1 { font-size: 1.35rem; margin: 4px 0 2px; }
+  header p { margin: 0; color: var(--muted); font-size: .9rem; }
+  section, details { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  h2, summary { font-size: 1.05rem; font-weight: 650; margin: 0 0 10px; }
+  summary { cursor: pointer; margin: 0; }
+  details[open] > summary { margin-bottom: 12px; }
+  h3 { font-size: .95rem; margin: 16px 0 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px 12px; }
+  label { display: grid; gap: 3px; font-size: .8rem; color: var(--muted); }
+  label.wide { grid-column: 1 / -1; }
+  input, select, button { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; min-width: 0; width: 100%; font-size: 16px; min-height: 40px; }
+  button { cursor: pointer; width: auto; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button.link { border: 0; background: none; color: var(--down); padding: 2px 4px; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .hint { color: var(--muted); font-size: .82rem; margin: 6px 0 0; }
+  .marks { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .marks button { min-width: 58px; min-height: 44px; font-variant-numeric: tabular-nums; }
+  .marks button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 650; }
+  .marks button .dot { font-size: .7em; vertical-align: super; }
+  .summary { background: var(--soft); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; font-size: .92rem; }
+  .summary strong { font-size: 1.05rem; }
+  .warn { background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-size: .88rem; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-size: .78rem; color: var(--muted); font-weight: 600; }
+  td:first-child, th:first-child { text-align: left; }
+  td.up { color: var(--up); } td.down { color: var(--down); }
+  td.h { font-weight: 650; }
+  #cardTable th:first-child, #cardTable td:first-child { position: sticky; left: 0; background: var(--panel); z-index: 1; }
+  #cardTable tr.sil td:first-child { background: var(--sil-bg); }
+  textarea { font: 13px/1.4 ui-monospace, Menlo, monospace; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 8px; width: 100%; min-height: 90px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  html { -webkit-text-size-adjust: 100%; }
+  .sel { background: var(--soft); }
+  tr.zero td { border-bottom-color: var(--accent); }
+  tr.sil td { background: var(--sil-bg); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  tr.sil td:first-child { font-weight: 650; }
+  .tag { color: var(--sil-ink); font-size: .78rem; font-weight: 650; text-transform: uppercase; letter-spacing: .03em; margin-left: 4px; }
+  label.check { display: flex; align-items: center; gap: 8px; grid-column: 1 / -1; font-size: .9rem; color: var(--ink); }
+  label.check input { width: auto; }
+  .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+  .list li { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 6px; font-size: .9rem; }
+  .ammo { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+  .hidden { display: none !important; }
+  @media print {
+    body { background: #fff; color: #000; }
+    main > :not(#cardSection) { display: none; }
+    section { border: 0; padding: 0; }
+    .noprint { display: none; }
+    td.up, td.down { color: #000; }
+    tr.sil td { background: #e4e4e4; } .tag { color: #000; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Leaf Sight Drop Table</h1>
+    <p>Where the group lands relative to the top of the front post, for each leaf setting. + is above the post, − is below.</p>
+  </header>
+
+  <section id="todaySection">
+    <h2>Today</h2>
+    <div class="marks" id="markButtons" role="group" aria-label="Leaf setting"></div>
+    <div class="grid">
+      <label class="wide">Ammunition <select id="todayAmmo"></select></label>
+      <label>Temperature (°C) <input type="number" step="any" data-bind="today.tC"></label>
+      <label>Station pressure (hPa) <input type="number" step="any" inputmode="decimal" data-bind="today.pHpa"></label>
+      <label>Humidity (%) <input type="number" step="any" inputmode="decimal" data-bind="today.rh"></label>
+      <label>Wind speed (knots) <input type="number" step="any" min="0" inputmode="decimal" data-bind="today.windKt"></label>
+      <label>Wind from (o'clock)
+        <select data-bind="today.windClock"><option value="12">12</option><option value="1">1 R</option><option value="2">2 R</option><option value="3">3 R</option><option value="4">4 R</option><option value="5">5 R</option><option value="6">6</option><option value="7">7 L</option><option value="8">8 L</option><option value="9">9 L</option><option value="10">10 L</option><option value="11">11 L</option></select></label>
+      <label>Table step
+        <select data-bind="today.step"><option value="5">5 m</option><option value="10">10 m</option><option value="25">25 m</option></select></label>
+      <label>Out to
+        <select data-bind="today.maxRange"><option value="100">100 m</option><option value="150">150 m</option><option value="200">200 m</option><option value="250">250 m</option></select></label>
+      <label class="check"><input type="checkbox" data-bind="today.showSil" data-type="bool"> Silhouette lines (40, 60, 77, 100 m)</label>
+    </div>
+    <p class="hint">Station pressure is the actual pressure where you are, not the sea-level figure from a forecast. Take about 12 hPa off the forecast figure per 100 m of altitude.</p>
+  </section>
+
+  <section id="resultSection">
+    <h2 id="resultTitle">Drop table</h2>
+    <div id="problems"></div>
+    <div class="summary" id="summary"></div>
+    <div class="scroll"><table id="dropTable"></table></div>
+  </section>
+
+  <section id="cardSection">
+    <div class="row">
+      <h2>Drop card: all leaf settings</h2>
+      <button class="noprint" id="printBtn" type="button">Print card</button>
+    </div>
+    <p class="hint" id="cardCaption"></p>
+    <div class="scroll"><table id="cardTable"></table></div>
+    <p class="hint">Height in cm relative to the top of the post. Columns marked ~ are estimates, not confirmed by a group shot on that setting.</p>
+  </section>
+
+  <details id="calSection" open>
+    <summary>Calibration groups</summary>
+    <ul class="list" id="calList"></ul>
+    <h3>Add a group</h3>
+    <div class="grid">
+      <label>Date <input type="date" id="calDate"></label>
+      <label>Leaf setting <select id="calMark"></select></label>
+      <label>Target distance (m) <input type="number" step="any" inputmode="decimal" id="calDist"></label>
+      <label>Group centre (cm, + above, − below) <input type="number" step="any" id="calHeight" placeholder="0"></label>
+      <label class="wide">Ammunition <select id="calAmmo"></select></label>
+      <label>Temperature (°C) <input type="number" step="any" id="calT"></label>
+      <label>Station pressure (hPa) <input type="number" step="any" inputmode="decimal" id="calP"></label>
+      <label>Humidity (%) <input type="number" step="any" inputmode="decimal" id="calRh"></label>
+    </div>
+    <p class="hint">Aim with the top of the post on your aiming mark and measure from that mark to the centre of the group. One group anchors every setting; a group on a second or third setting corrects the spacing between the marks. Shoot these without the chronograph on the barrel, since it shifts the point of impact.</p>
+    <p><button class="primary" id="calAdd" type="button">Add group</button> <span class="hint" id="calMsg"></span></p>
+  </details>
+
+  <details id="ammoSection">
+    <summary>Ammunition</summary>
+    <div class="grid" style="margin-bottom:12px">
+      <label>Velocity units
+        <select data-bind="velUnit" data-type="str"><option value="fps">ft/s</option><option value="mps">m/s</option></select></label>
+    </div>
+    <div id="ammoList"></div>
+    <button id="ammoAdd" type="button">Add ammunition</button>
+    <p class="hint">Starting values are box figures. Replace the velocity with your chronograph average from this rifle. The preloaded loads use RA4, the rimfire drag curve, with BCs worked out to reproduce the makers' published G1 figures (CCI Standard Velocity: G1 0.120 is RA4 0.095; Mini-Mag: G1 0.130 is RA4 0.110). A BC printed on a box is a G1 value, so set the curve to G1 if you enter one as printed. The temperature fields are optional: leave "change per °C" at 0 unless you have measured it.</p>
+  </details>
+
+  <details id="rifleSection">
+    <summary>Rifle and sight</summary>
+    <div class="grid">
+      <label>Front post above bore centre (mm) <input type="number" step="any" inputmode="decimal" data-bind="rifle.sightHeightMm"></label>
+      <label class="wide">Leaf marks (m), comma separated <input type="text" data-bind="rifle.marks" data-type="list"></label>
+      <label class="wide">How the spacing between marks is worked out
+        <select data-bind="rifle.model" data-type="str">
+          <option value="factory">Factory estimate: each mark is zeroed at its own distance for a nominal load</option>
+          <option value="geometry">Measured: notch height at each mark and sight radius</option>
+        </select></label>
+    </div>
+    <div class="grid" id="factoryFields" style="margin-top:10px">
+      <label>Nominal load velocity <span id="regMvUnit"></span> <input type="number" step="any" inputmode="decimal" data-bind="rifle.regMv" data-type="vel"></label>
+      <label>Nominal load BC <input type="number" step="any" inputmode="decimal" data-bind="rifle.regBc"></label>
+      <label>Drag curve <select data-bind="rifle.regModel" data-type="str"><option>G1</option><option>RA4</option></select></label>
+    </div>
+    <div class="grid" id="geometryFields" style="margin-top:10px">
+      <label>Sight radius: notch to post (mm) <input type="number" step="any" inputmode="decimal" data-bind="rifle.sightRadiusMm" data-optional></label>
+      <label class="wide">Notch height at each mark (mm), same order as the marks <input type="text" data-bind="rifle.notchMm" data-type="list" placeholder="e.g. 0, 0.9, 2.0, 3.3 …"></label>
+    </div>
+    <p class="hint">Notch heights only need to be relative, for example each measured with calipers from the top of the receiver or from the lowest setting. Your calibration groups set the absolute level.</p>
+    <p><button class="link" id="resetBtn" type="button">Reset everything to defaults</button></p>
+  </details>
+
+  <details id="backupSection">
+    <summary>Backup and move to another device</summary>
+    <p class="hint" style="margin-top:0">Everything is saved on this device only. To move your rifle, ammunition and calibration groups to your phone or another browser, copy the backup here and paste it into the same box there.</p>
+    <div class="btns"><button type="button" id="backupCopy">Copy backup</button><span class="hint" id="backupMsg"></span></div>
+    <h3>Restore</h3>
+    <textarea id="restoreText" placeholder="Paste a backup here" aria-label="Backup to restore"></textarea>
+    <div class="btns" style="margin-top:8px"><button type="button" id="restoreBtn">Restore from backup</button><span class="hint" id="restoreMsg"></span></div>
+  </details>
+</main>
+<script src="ballistics.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
