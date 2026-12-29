@@ -18,7 +18,17 @@ CZ 455 Lux II, used as the app's defaults:
 
 | Measurement | Value | Measured |
 |---|---|---|
-| Front post top above bore centre | 22.25 mm | 2026-12-26 |
+| Front post top above bore centre | 22.25 mm | December 2026 |
+
+## Range sessions
+
+Also built into the app's defaults.
+
+| Date | Ammunition | Muzzle velocity | Temperature | Station pressure | Leaf setting | Group at 100 m |
+|---|---|---|---|---|---|---|
+| 2026-11-29 | CCI Standard Velocity 40 gr | 1064 fps (MagnetoSpeed) | 22 °C | 966 hPa | 100 | 10 cm high |
+
+Humidity wasn't recorded for 2026-11-29; the app assumes 50 %.
 
 ## How it works
 

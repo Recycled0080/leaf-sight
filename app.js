@@ -13,19 +13,26 @@
   const OLD_MARKS = [25, 50, 75, 100, 125, 150, 175, 200];
   const DEFAULT_MARKS = [25, 37.5, 50, 62.5, 75, 87.5, 100, 112.5, 125, 137.5, 150, 162.5, 175, 187.5, 200];
 
+  // Range session 2026-11-29: chronograph average and the first calibration group (leaf 100).
+  // Humidity was not recorded; 50 % is assumed and makes no practical difference.
+  const SV_MV_2026_11_29 = 1064 * FPS;
+  const CAL_2026_11_29 = { id: 'cal-2026-11-29', date: '2026-11-29', mark: 100, dist: 100, heightCm: 10, ammoId: 'cci-sv', tC: 22, pHpa: 966, rh: 50 };
+  const SEED = 2; // bump when the defaults gain more measured data that saved copies should pick up once
+
   function defaults() {
     return {
+      seed: SEED,
       velUnit: 'fps',
       rifle: {
-        // Front post top above bore centre on the CZ 455 Lux II: 22.25 mm, measured 2026-12-26.
+        // Front post top above bore centre on the CZ 455 Lux II: 22.25 mm, measured December 2026.
         sightHeightMm: 22.25, marks: DEFAULT_MARKS.slice(), model: 'factory',
         regMv: 1070 * FPS, regBc: 0.095, regModel: 'RA4', notchMm: [], sightRadiusMm: null,
       },
       ammo: [
-        { id: 'cci-sv', name: 'CCI Standard Velocity 40 gr', mv: 1070 * FPS, chronoTempC: 15, tempSens: 0, bc: 0.095, model: 'RA4' },
+        { id: 'cci-sv', name: 'CCI Standard Velocity 40 gr', mv: SV_MV_2026_11_29, chronoTempC: 22, tempSens: 0, bc: 0.095, model: 'RA4' },
         { id: 'cci-mm', name: 'CCI Mini-Mag 40 gr', mv: 1235 * FPS, chronoTempC: 15, tempSens: 0, bc: 0.11, model: 'RA4' },
       ],
-      cals: [],
+      cals: [Object.assign({}, CAL_2026_11_29)],
       today: { mark: 100, ammoId: 'cci-sv', tC: 15, pHpa: 1013, rh: 50, windKt: 5, windClock: 9, showSil: true, step: 10, maxRange: 150 },
     };
   }
@@ -56,7 +63,15 @@
           saved.today.windKt = Math.round(saved.today.windKmh / 3.6 / KNOT);
           delete saved.today.windKmh;
         }
+        // Once only: bring in the 2026-11-29 session, keeping anything already entered by hand.
+        if (!(saved.seed >= 2)) {
+          const sv = (saved.ammo || []).find((a) => a.id === 'cci-sv');
+          if (sv && Math.abs(sv.mv - 1070 * FPS) < 0.01) { sv.mv = SV_MV_2026_11_29; sv.chronoTempC = 22; }
+          if (!Array.isArray(saved.cals)) saved.cals = [];
+          if (!saved.cals.some((c) => c.id === CAL_2026_11_29.id)) saved.cals.push(Object.assign({}, CAL_2026_11_29));
+        }
         return {
+          seed: SEED,
           velUnit: saved.velUnit || d.velUnit,
           rifle: Object.assign(d.rifle, saved.rifle),
           ammo: Array.isArray(saved.ammo) && saved.ammo.length ? saved.ammo : d.ammo,

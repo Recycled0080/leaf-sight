@@ -1,5 +1,5 @@
 // Caches the app so it works offline. Bump VERSION whenever any file changes.
-const VERSION = 'leaf-sight-v2';
+const VERSION = 'leaf-sight-v3';
 const FILES = ['./', 'index.html', 'app.js', 'ballistics.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {
