@@ -17,7 +17,8 @@
     return {
       velUnit: 'fps',
       rifle: {
-        sightHeightMm: 20, marks: DEFAULT_MARKS.slice(), model: 'factory',
+        // Front post top above bore centre on the CZ 455 Lux II: 22.25 mm, measured 2026-12-26.
+        sightHeightMm: 22.25, marks: DEFAULT_MARKS.slice(), model: 'factory',
         regMv: 1070 * FPS, regBc: 0.095, regModel: 'RA4', notchMm: [], sightRadiusMm: null,
       },
       ammo: [
@@ -48,6 +49,8 @@
         if (saved.rifle && saved.rifle.regModel === 'G1' && saved.rifle.regBc === 0.12) {
           saved.rifle.regModel = 'RA4'; saved.rifle.regBc = 0.095;
         }
+        // Sight height was first a 20 mm guess; replace it with the measured figure unless it was changed.
+        if (saved.rifle && saved.rifle.sightHeightMm === 20) saved.rifle.sightHeightMm = 22.25;
         // Wind was first stored in km/h; carry any saved value over to knots.
         if (saved.today && saved.today.windKmh != null && saved.today.windKt == null) {
           saved.today.windKt = Math.round(saved.today.windKmh / 3.6 / KNOT);
